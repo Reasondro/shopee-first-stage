@@ -5,8 +5,6 @@ import polars as pl
 from polars.dataframe.frame import DataFrame
 import matplotlib.pyplot as plt
 
-
-
 # %%
 customers_1_df: DataFrame =  pl.read_csv('../data/customers-100000.csv', try_parse_dates=True) # ! !!RUN FROM ROOT (if not using REPL) also CHANGE source relatively depends on the source
 
@@ -106,4 +104,3 @@ plt.show()
 # %%
 countries_alt = countries["count"][2:] # ? without congo and korea
 print(countries_alt.describe())
-#
