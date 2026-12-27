@@ -1,122 +1,65 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useMutation } from "@tanstack/react-query";
+import { askQuestion, readPhoto, saveReceipt } from "./api";
 
-function App() {
-  const [count, setCount] = useState(0)
+const card = "space-y-4 rounded-xl border border-neutral-200 bg-white p-6";
+const button = "min-h-12 rounded-lg bg-orange-700 px-5 font-medium text-white hover:bg-orange-800 disabled:opacity-60";
+const input = "block min-h-12 w-full rounded-lg border border-neutral-500 p-3";
+const rupiah = (amount: number) => `Rp ${amount.toLocaleString("id-ID")}`;
+
+function Upload() {
+  const read = useMutation({ mutationFn: readPhoto });
+  const save = useMutation({ mutationFn: saveReceipt, onSuccess: () => read.reset() });
+  const receipt = read.data;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <section className={card}>
+      <h2 className="text-lg font-semibold">1. Upload a receipt</h2>
+      <form action={(form) => read.mutate(form)} className="space-y-3">
+        <label htmlFor="photo">Photo or screenshot</label>
+        <input id="photo" name="photo" type="file" accept="image/*" required className={input} />
+        <button disabled={read.isPending} className={button}>{read.isPending ? "Reading..." : "Read it"}</button>
+      </form>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
+      {receipt && (
+        <div className="space-y-3 border-t border-neutral-200 pt-4">
+          <p><b>{receipt.shop}</b>, {receipt.day}</p>
           <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
+            {receipt.items.map((item, i) => (
+              <li key={i} className="flex justify-between"><span>{item.name}</span><span>{rupiah(item.price)}</span></li>
+            ))}
           </ul>
+          <p className="flex justify-between font-semibold"><span>Paid</span><span>{rupiah(receipt.total)}</span></p>
+          <button onClick={() => save.mutate(receipt)} disabled={save.isPending} className={button}>Save</button>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      )}
+      <p role="status">{read.error?.message ?? save.error?.message ?? (save.isSuccess && !receipt && "Saved")}</p>
+    </section>
+  );
 }
 
-export default App
+function Ask() {
+  const ask = useMutation({ mutationFn: askQuestion });
+
+  return (
+    <section className={card}>
+      <h2 className="text-lg font-semibold">2. Ask about your food</h2>
+      <form action={(form) => ask.mutate(String(form.get("question")))} className="space-y-3">
+        <label htmlFor="question">Your question</label>
+        <input id="question" name="question" required placeholder="What food did I buy yesterday?" className={input} />
+        <button disabled={ask.isPending} className={button}>{ask.isPending ? "Thinking..." : "Ask"}</button>
+      </form>
+      {ask.variables && <p className="text-neutral-600">{ask.variables}</p>}
+      <p role="status" className="whitespace-pre-line">{ask.error?.message ?? ask.data?.answer}</p>
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <main className="mx-auto min-h-dvh max-w-xl space-y-6 p-6 text-neutral-900">
+      <h1 className="text-3xl font-bold">My food receipts</h1>
+      <Upload />
+      <Ask />
+    </main>
+  );
+}

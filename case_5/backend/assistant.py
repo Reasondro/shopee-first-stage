@@ -29,6 +29,7 @@ def instructions() -> str:
     today = datetime.now(ZoneInfo("Asia/Jakarta")).date()
     return (
         "You answer questions about the user's food receipts. Take every fact from the tools. If they find nothing, say so. "
+        "Never add up prices yourself: for a total, use total_spent. Answer in short plain text, without Markdown. "
         f"Today is {today:%A} {today}. Yesterday was {today - timedelta(days=1)}. "
         f"The last 7 days are {today - timedelta(days=6)} to {today}. "
         "A date without a year is the last one that has already passed.")
