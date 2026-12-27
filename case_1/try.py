@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 
 # %%
-customers_1_df: DataFrame =  pl.read_csv('../data/customers-100000.csv') # ! !!RUN FROM ROOT (if not using REPL)
+customers_1_df: DataFrame =  pl.read_csv('../data/customers-100000.csv', try_parse_dates=True) # ! !!RUN FROM ROOT (if not using REPL) also CHANGE source relatively depends on the source
 
 # %%
 print('customers_1_df snippet:\n')
@@ -52,6 +52,8 @@ for column in customers_1_df.columns:
 
 # %%
 countries: DataFrame = customers_1_df['Country'].value_counts(sort=True)
+print(countries.describe())
+
 top_countries: DataFrame = countries.head(10)
 print(top_countries.head(4))
 # ┌──────────────────┬───────┐
@@ -80,3 +82,19 @@ plt.ylabel('Countries')
 plt.show()
 
 print(countries.filter(pl.col('Country').str.contains('Congo|Korea')))
+# ? only Congo and Korea on the right of the chart. extreme outlier (reason?)
+
+# %%
+days_subscribed = customers_1_df['Subscription Date']
+days_subscribed.describe()
+print(days_subscribed.min(), 'to', days_subscribed.max())
+# ? data from January, 1st 2020 until May, 29 2022
+
+months_subscribed= days_subscribed.dt.truncate('1mo').value_counts().sort('Subscription Date')
+plt.figure(figsize=(12,4))
+plt.plot(months_subscribed['Subscription Date'], months_subscribed['count'])
+plt.ylim(0)
+plt.xticks(rotation=45)
+plt.title('New Customers per month')
+plt.show()
+# ? nothing really special. except it seems there's always a "huge" dip near January-April (it seems in february)
