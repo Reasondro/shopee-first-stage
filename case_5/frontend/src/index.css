@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-title: "Prata", Georgia, serif;
+  --color-ink: #0e0e0e;
+  --color-grey: #4a4a4a;
+  --color-mist: #c9c9c9;
+  --color-wash: #f3f3f2;
+}

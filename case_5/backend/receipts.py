@@ -1,5 +1,4 @@
 from datetime import date
-from psycopg.cursor import Cursor
 from pydantic import BaseModel, Field
 import sqlite3
 from pathlib import Path

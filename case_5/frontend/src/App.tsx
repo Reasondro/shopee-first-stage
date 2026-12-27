@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { askQuestion, readPhoto, saveReceipt } from "./api";
 
-const card = "space-y-4 rounded-xl border border-neutral-200 bg-white p-6";
-const button = "min-h-12 rounded-lg bg-orange-700 px-5 font-medium text-white hover:bg-orange-800 disabled:opacity-60";
-const input = "block min-h-12 w-full rounded-lg border border-neutral-500 p-3";
+const title = "font-title text-2xl";
+const button = "min-h-11 rounded-md bg-ink px-5 font-medium text-white hover:bg-grey disabled:bg-mist disabled:text-ink";
+const input = "block min-h-11 w-full rounded-md border border-mist p-2.5 focus:border-ink";
+const file = "file:mr-3 file:rounded file:bg-wash file:px-3 file:py-1 file:font-medium";
+const row = "flex justify-between border-b border-mist py-2.5";
 const rupiah = (amount: number) => `Rp ${amount.toLocaleString("id-ID")}`;
 
 function Upload() {
@@ -12,27 +14,28 @@ function Upload() {
   const receipt = read.data;
 
   return (
-    <section className={card}>
-      <h2 className="text-lg font-semibold">1. Upload a receipt</h2>
-      <form action={(form) => read.mutate(form)} className="space-y-3">
-        <label htmlFor="photo">Photo or screenshot</label>
-        <input id="photo" name="photo" type="file" accept="image/*" required className={input} />
-        <button disabled={read.isPending} className={button}>{read.isPending ? "Reading..." : "Read it"}</button>
+    <section>
+      <h2 className={title}>Add a receipt</h2>
+      <form action={(form) => read.mutate(form)} className="mt-5 space-y-3">
+        <label htmlFor="photo" className="text-grey">Photo or screenshot</label>
+        <input id="photo" name="photo" type="file" accept="image/*" required className={`${input} ${file}`} />
+        <button disabled={read.isPending} className={button}>{read.isPending ? "Reading..." : "Read receipt"}</button>
       </form>
 
       {receipt && (
-        <div className="space-y-3 border-t border-neutral-200 pt-4">
-          <p><b>{receipt.shop}</b>, {receipt.day}</p>
-          <ul>
+        <div className="mt-10">
+          <p className="font-semibold">{receipt.shop}</p>
+          <p className="text-grey">{receipt.day}</p>
+          <ul className="mt-3 border-t border-ink">
             {receipt.items.map((item, i) => (
-              <li key={i} className="flex justify-between"><span>{item.name}</span><span>{rupiah(item.price)}</span></li>
+              <li key={i} className={row}><span>{item.name}</span><span>{rupiah(item.price)}</span></li>
             ))}
           </ul>
-          <p className="flex justify-between font-semibold"><span>Paid</span><span>{rupiah(receipt.total)}</span></p>
-          <button onClick={() => save.mutate(receipt)} disabled={save.isPending} className={button}>Save</button>
+          <p className="flex justify-between py-3 font-semibold"><span>Paid</span><span>{rupiah(receipt.total)}</span></p>
+          <button onClick={() => save.mutate(receipt)} disabled={save.isPending} className={button}>Save receipt</button>
         </div>
       )}
-      <p role="status">{read.error?.message ?? save.error?.message ?? (save.isSuccess && !receipt && "Saved")}</p>
+      <p role="status" className="mt-4">{read.error?.message ?? save.error?.message ?? (save.isSuccess && !receipt && "Receipt saved.")}</p>
     </section>
   );
 }
@@ -41,25 +44,27 @@ function Ask() {
   const ask = useMutation({ mutationFn: askQuestion });
 
   return (
-    <section className={card}>
-      <h2 className="text-lg font-semibold">2. Ask about your food</h2>
-      <form action={(form) => ask.mutate(String(form.get("question")))} className="space-y-3">
-        <label htmlFor="question">Your question</label>
+    <section>
+      <h2 className={title}>Ask about your food</h2>
+      <form action={(form) => ask.mutate(String(form.get("question")))} className="mt-5 space-y-3">
+        <label htmlFor="question" className="text-grey">Your question</label>
         <input id="question" name="question" required placeholder="What food did I buy yesterday?" className={input} />
         <button disabled={ask.isPending} className={button}>{ask.isPending ? "Thinking..." : "Ask"}</button>
       </form>
-      {ask.variables && <p className="text-neutral-600">{ask.variables}</p>}
-      <p role="status" className="whitespace-pre-line">{ask.error?.message ?? ask.data?.answer}</p>
+      {ask.variables && <p className="mt-10 text-grey">{ask.variables}</p>}
+      <p role="status" className="mt-2 max-w-prose text-lg whitespace-pre-line">{ask.error?.message ?? ask.data?.answer}</p>
     </section>
   );
 }
 
 export default function App() {
   return (
-    <main className="mx-auto min-h-dvh max-w-xl space-y-6 p-6 text-neutral-900">
-      <h1 className="text-3xl font-bold">My food receipts</h1>
-      <Upload />
-      <Ask />
+    <main className="px-6 py-10 font-sans text-ink md:px-16 md:py-14">
+      <h1 className="font-title text-4xl md:text-5xl">My food receipts</h1>
+      <div className="mt-12 grid gap-16 md:grid-cols-[24rem_minmax(0,36rem)] md:gap-24">
+        <Upload />
+        <Ask />
+      </div>
     </main>
   );
 }
