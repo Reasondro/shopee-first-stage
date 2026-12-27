@@ -1,0 +1,18 @@
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_PASSWORD: shopee   # ? DUMMY
+
+    ports:
+      - "127.0.0.1:5434:5432"       # 5434 --> laptop, 5432 --> container
+    volumes:
+      - foods:/var/lib/postgresql
+
+    healthcheck:
+      test: pg_isready -h 127.0.0.1
+      interval: 2s
+      retries: 15
+
+volumes:
+  foods:

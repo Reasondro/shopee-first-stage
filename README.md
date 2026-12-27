@@ -1,3 +1,18 @@
+**Assumptions I made**
+
+Case 1
+- "Get the insight" is open, so I look at three things: is the data clean, where are the customers from, and when did they subscribe.
+
+Case 2
+- The task does not say what to do with the rows. As an example, all three scripts find the top 3 countries.
+- "Low memory" means the peak memory of the whole program, measured on Linux.
+
+Case 4
+- "Without a high level library" means that I write the dot product, the length and the cosine similarity in plain Python (no NumPy or scikit-learn).
+- The task does not say what to store or search for. As an example I use 12 food names, because case 5 is also about food and 12 is few enough to check the results by eye.
+- A search shows the top 3 most similar foods.
+- The embedding model is not part of the task. I use bge-small-en-v1.5, because it is small, free and runs locally without an API key. It is made for English, so the food names are in English.
+
 **Analysis of each case :**
 
 c1 = customers-100000.csv (100,000 rows), c2 = customers-2000000.csv (2,000,000 rows).
