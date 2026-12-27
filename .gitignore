@@ -9,6 +9,8 @@ wheels/
 #? virtual environments
 .venv
 .env
-data/
 tmp/
 *.png
+case_5/data
+case_5/backend/data
+data/customers-2000000.csv
