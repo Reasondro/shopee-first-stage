@@ -4,7 +4,7 @@ from pathlib import Path
 import resource
 
 def rows(path: Path) -> Iterator[dict[str,str]] :
-    with open(path,"r", encoding="utf-8") as file:
+    with open(path,'r', encoding='utf-8') as file:
         yield from csv.DictReader(
             file,
         )
