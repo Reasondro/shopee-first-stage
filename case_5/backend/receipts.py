@@ -15,7 +15,7 @@ class Receipt(BaseModel):
     shop: str
     day: date
     items: list[Item]
-    total: int = Field(description='What was paid in the end, in whole rupiah')
+    total: int = Field(description='The final amount paid: the TOTAL line, after delivery fee and discount. Not the subtotal. Whole rupiah')
 
 def connect() -> sqlite3.Connection:
     DATABASE.parent.mkdir(exist_ok=True)

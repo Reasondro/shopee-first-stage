@@ -3,12 +3,16 @@
 from datetime import date
 
 from PIL import Image
-from reader import read_text
+from reader import read_text,to_receipt
 from receipts import Item, Receipt, connect, save
 from assistant import TOOLS, instructions
 
-receipt: Receipt = Receipt(shop="Burger Bang", day=date(2026, 6, 20), total=57000, items=[Item(name="Hamburger", price=45000)])
-print(receipt.day, receipt.items[0].name)
+# receipt: Receipt = Receipt(shop="Burger Bang", day=date(2026, 6, 20), total=57000, items=[Item(name="Hamburger", price=45000)])
+# print(receipt.day, receipt.items[0].name)
+
+receipt = to_receipt(read_text(Image.open('sample.png')))
+save(receipt)
+print('saved:', receipt.shop, receipt.day, receipt.total)
 
 
 # save(receipt)
