@@ -13,7 +13,6 @@ def read_text(picture: Image.Image) -> str:
     return result.to_markdown()  # ? keeps a food and its price on the same line
 
 def to_receipt(text: str) -> Receipt:
-    """The model sorts the text into the fields of a Receipt."""
     reply = client.chat.completions.parse(
         model=MODEL,
         messages=[
