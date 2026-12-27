@@ -1,3 +1,7 @@
+**Video of the test result:** https://drive.google.com/file/d/1ChJQ_MvVA2c4eZjnUQkcyCmT1_IqwA-c/view?usp=sharing
+
+Shopee Asessment by Alessandro JH
+
 **Assumptions I made**
 
 Case 1
