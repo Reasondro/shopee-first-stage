@@ -86,15 +86,24 @@ print(countries.filter(pl.col('Country').str.contains('Congo|Korea')))
 
 # %%
 days_subscribed = customers_1_df['Subscription Date']
-days_subscribed.describe()
+# print(days_subscribed.describe())
 print(days_subscribed.min(), 'to', days_subscribed.max())
 # ? data from January, 1st 2020 until May, 29 2022
 
+# %%
 months_subscribed= days_subscribed.dt.truncate('1mo').value_counts().sort('Subscription Date')
+print(months_subscribed.describe())
 plt.figure(figsize=(12,4))
 plt.plot(months_subscribed['Subscription Date'], months_subscribed['count'])
-plt.ylim(0)
+plt.ylim(3000)
 plt.xticks(rotation=45)
 plt.title('New Customers per month')
 plt.show()
 # ? nothing really special. except it seems there's always a "huge" dip near January-April (it seems in february)
+
+
+
+# %%
+countries_alt = countries["count"][2:] # ? without congo and korea
+print(countries_alt.describe())
+#
