@@ -7,7 +7,10 @@ requires-python = ">=3.13"
 dependencies = [
     "fastembed>=0.10.0",
     "matplotlib>=3.11.2",
+    "onnxruntime>=1.32.0",
+    "openai>=3.76.1",
     "psycopg[binary]>=3.3.11",
+    "rapidocr>=3.10.1",
 ]
 
 [dependency-groups]
